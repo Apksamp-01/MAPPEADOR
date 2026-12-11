@@ -48,3 +48,11 @@ O estado usa objetos imutáveis e um histórico limitado para desfazer/refazer. 
 O editor usa uma representação visual 3D leve e interativa compatível com Expo Web e React Native, evitando dependência nativa de um motor 3D que inviabilize o primeiro APK. A camada de modelo mantém o contrato dos objetos SA-MP (`modelId`, `x`, `y`, `z`, `rx`, `ry`, `rz`, `scale`, `category`) para que uma futura biblioteca de modelos e texturas possa ser adicionada por pacotes. Importação de modelos e renderização de malhas reais ficam como próxima etapa, mas a importação/exportação do projeto e a base de dados de objetos já terão pontos de extensão explícitos.
 
 A orientação nativa é `landscape`, e o workspace usa `useWindowDimensions` para preservar o layout em telas Android de diferentes proporções. O APK é preparado pelo fluxo de build do Dashboard; o Sandbox valida TypeScript, testes de domínio e o preview web.
+
+## Biblioteca visual 3D — extensão deste ciclo
+
+A Biblioteca 3D virou um catálogo visual dentro do rail esquerdo, com cards individuais, miniatura/estado de disponibilidade, nome, model ID, categoria, favoritos, recentes, busca por nome ou ID, filtros de categoria e ordenação por nome/ID. Cada card tem ações independentes de visualizar e adicionar; a janela de viewer expõe ID, categoria, dimensões aproximadas, rotação e zoom e adiciona o item diretamente à cena.
+
+A regra de integridade visual é explícita: `previewUri` só é exibido quando o manifesto do asset o fornece e marca o preview como disponível. Sem arquivo real validado, o card mostra “SEM PRÉVIA VALIDADA” e a janela explica que a malha correspondente ainda não foi instalada. Isso evita associar uma imagem aleatória ao model ID. O importador local aceita um objeto ou lista JSON com `modelId`, `name`, `category`, `description`, `footprint` e `previewUri` opcional; os manifests personalizados são persistidos em AsyncStorage e entram no mesmo fluxo de filtro, viewer e inserção.
+
+A próxima etapa da biblioteca depende de um pacote real de modelos SA-MP (DFF/TXD ou renders derivados validados) para preencher miniaturas verdadeiras e alimentar um viewer de malha real. Não usar geração de imagem como substituto de correspondência de ID.

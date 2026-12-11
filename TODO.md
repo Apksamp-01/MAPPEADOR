@@ -23,3 +23,13 @@
 - [ ] Adicionar galeria com múltiplos projetos, abrir/duplicar/excluir/importar/exportar projeto completo e thumbnails de mapas.
 - [ ] Adicionar alinhamento, distribuição, snap avançado, régua, camadas, pré-visualização de iluminação e seleção múltipla por área.
 - [ ] Gerar o APK instalável no Dashboard e validar a experiência em um aparelho Android físico em landscape; o preview web não substitui essa validação nativa.
+
+
+## Biblioteca 3D visual — este ciclo
+
+- [x] A tela BIBLIOTECA 3D exibe cards individuais com estado de preview, nome, model ID, categoria, botão visualizar e botão adicionar ao mapa.
+- [x] A biblioteca tem pesquisa por nome/ID, filtros por categorias do catálogo, favoritos, utilizados recentemente e alternância de ordenação por nome/ID.
+- [x] O viewer abre com identificação, dimensões aproximadas, controle de rotação, zoom e adição direta ao projeto.
+- [x] O importador local aceita manifesto JSON de objeto/lista, persiste assets personalizados offline e os disponibiliza no mesmo catálogo.
+- [ ] Instalar e validar renders/miniaturas correspondentes aos IDs reais; quando não houver asset real, manter “pré-visualização indisponível” em vez de inventar imagem.
+- [ ] Conectar formatos de modelo/textura SA-MP reais ao viewer 3D de malha, incluindo carregamento progressivo, cache e paginação para milhares de objetos.

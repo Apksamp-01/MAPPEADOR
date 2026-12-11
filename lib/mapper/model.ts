@@ -1,8 +1,15 @@
 export type ObjectCategory =
+  | "Construções"
+  | "Muros e paredes"
+  | "Portões"
+  | "Casas"
+  | "Prédios"
   | "Bases Staff"
   | "Bases policiais"
+  | "Objetos policiais"
   | "Delegacias"
   | "Hospitais"
+  | "Objetos de hospital"
   | "Casas modernas"
   | "Mansões"
   | "Garagens"
@@ -14,8 +21,14 @@ export type ObjectCategory =
   | "Praças"
   | "Decorações"
   | "Mobiliários"
+  | "Árvores e vegetação"
+  | "Iluminação"
+  | "Veículos e estruturas"
+  | "Objetos industriais"
+  | "Objetos de garagem"
   | "Roleplay"
-  | "Exclusivos";
+  | "Exclusivos"
+  | "Modelos personalizados";
 
 export type Vec3 = { x: number; y: number; z: number };
 
@@ -35,6 +48,8 @@ export type MapObject = {
 export type LibraryItem = Omit<MapObject, "uid" | "position" | "rotation" | "groupId" | "favorite"> & {
   description: string;
   footprint: { width: number; depth: number; height: number };
+  previewUri?: string;
+  previewStatus?: "available" | "unavailable";
 };
 
 export type MapperProject = {
@@ -47,10 +62,17 @@ export type MapperProject = {
 };
 
 export const CATEGORY_COLORS: Record<ObjectCategory, string> = {
+  "Construções": "#8fb7ff",
+  "Muros e paredes": "#98a6b3",
+  "Portões": "#62d7ff",
+  "Casas": "#bf9cff",
+  "Prédios": "#8298ff",
   "Bases Staff": "#c7ff3d",
   "Bases policiais": "#62d7ff",
+  "Objetos policiais": "#62d7ff",
   Delegacias: "#7ca8ff",
   Hospitais: "#ff7a9b",
+  "Objetos de hospital": "#ff7a9b",
   "Casas modernas": "#b891ff",
   Mansões: "#e9b65c",
   Garagens: "#7de3bb",
@@ -62,15 +84,28 @@ export const CATEGORY_COLORS: Record<ObjectCategory, string> = {
   Praças: "#73e09d",
   Decorações: "#e9eeff",
   Mobiliários: "#d7b38b",
+  "Árvores e vegetação": "#73e09d",
+  "Iluminação": "#f5cf65",
+  "Veículos e estruturas": "#ff9966",
+  "Objetos industriais": "#ff9966",
+  "Objetos de garagem": "#7de3bb",
   Roleplay: "#62e4d2",
   Exclusivos: "#f7f1a2",
+  "Modelos personalizados": "#d68cff",
 };
 
 export const CATEGORIES: ObjectCategory[] = [
+  "Construções",
+  "Muros e paredes",
+  "Portões",
+  "Casas",
+  "Prédios",
   "Bases Staff",
   "Bases policiais",
+  "Objetos policiais",
   "Delegacias",
   "Hospitais",
+  "Objetos de hospital",
   "Casas modernas",
   "Mansões",
   "Garagens",
@@ -82,8 +117,14 @@ export const CATEGORIES: ObjectCategory[] = [
   "Praças",
   "Decorações",
   "Mobiliários",
+  "Árvores e vegetação",
+  "Iluminação",
+  "Veículos e estruturas",
+  "Objetos industriais",
+  "Objetos de garagem",
   "Roleplay",
   "Exclusivos",
+  "Modelos personalizados",
 ];
 
 export const LIBRARY: LibraryItem[] = [
