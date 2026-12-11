@@ -56,3 +56,15 @@ A Biblioteca 3D virou um catálogo visual dentro do rail esquerdo, com cards ind
 A regra de integridade visual é explícita: `previewUri` só é exibido quando o manifesto do asset o fornece e marca o preview como disponível. Sem arquivo real validado, o card mostra “SEM PRÉVIA VALIDADA” e a janela explica que a malha correspondente ainda não foi instalada. Isso evita associar uma imagem aleatória ao model ID. O importador local aceita um objeto ou lista JSON com `modelId`, `name`, `category`, `description`, `footprint` e `previewUri` opcional; os manifests personalizados são persistidos em AsyncStorage e entram no mesmo fluxo de filtro, viewer e inserção.
 
 A próxima etapa da biblioteca depende de um pacote real de modelos SA-MP (DFF/TXD ou renders derivados validados) para preencher miniaturas verdadeiras e alimentar um viewer de malha real. Não usar geração de imagem como substituto de correspondência de ID.
+
+## Importação real do GTA3.IMG — ciclo atual
+
+O editor exige um `gta3.img` antes de liberar a construção. A importação usa o seletor nativo de arquivo do Expo/Android, copia o arquivo para o armazenamento do aplicativo para preservar a referência, abre o arquivo com `FileHandle` e lê o cabeçalho/diretório IMG em blocos. O parser valida `VER1`/`VER2`, expõe progresso, tamanho, contagem e mensagens de arquivo corrompido ou incompatível sem carregar o arquivo inteiro como texto/base64.
+
+O catálogo resultante é composto por entradas reais do diretório IMG. Arquivos `.dff` são reconhecidos como candidatos de malha e `.txd` como candidatos de textura; a associação de textura é feita pelo basename. O formato IMG não contém por si só uma tabela completa de IDs SA-MP: IDs somente são associados automaticamente quando o basename é numérico; nos demais casos o item permanece com “ID não identificado no IMG”, sem inventar um ID. A ausência de uma tabela IDE/OBJ externa também é informada ao usuário.
+
+Nenhuma miniatura ou malha é marcada como disponível apenas por existir uma entrada no IMG. Enquanto o renderer DFF/TXD nativo não estiver instalado no build Android, a biblioteca mostra o estado técnico real — `DFF encontrado`, `TXD associado` ou `renderer não instalado` — e bloqueia a inserção desses itens, sem substituir o modelo por cubo ou imagem inventada. A próxima etapa de malha deve adicionar parser de geometria RenderWare, decodificador TXD e renderer GL nativo, com fallback explícito por asset incompatível.
+
+## Mapa de San Andreas e origem do projeto
+
+O workspace tem o modo `MAPA SA`, um seletor vetorial interativo do mundo de San Andreas com Los Santos, San Fierro, Las Venturas e localidades do interior. Os marcadores apontam para coordenadas de mundo SA-MP; o usuário pode tocar no mapa ou em uma localidade, confirmar a origem e voltar ao editor. `worldOrigin` e `worldLocation` ficam no projeto offline, aparecem no cabeçalho e são somados às coordenadas locais na exportação Pawn.

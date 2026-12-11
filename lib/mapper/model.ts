@@ -50,6 +50,14 @@ export type LibraryItem = Omit<MapObject, "uid" | "position" | "rotation" | "gro
   footprint: { width: number; depth: number; height: number };
   previewUri?: string;
   previewStatus?: "available" | "unavailable";
+  source?: "catalog" | "custom" | "gta3.img";
+  assetName?: string;
+  assetOffset?: number;
+  assetSize?: number;
+  hasPairedTexture?: boolean;
+  rendererStatus?: "available" | "renderer-not-installed" | "unsupported";
+  displayId?: string;
+  canInsert?: boolean;
 };
 
 export type MapperProject = {
@@ -58,6 +66,8 @@ export type MapperProject = {
   objects: MapObject[];
   favoriteIds: number[];
   useDynamicObjects: boolean;
+  worldOrigin?: Vec3;
+  worldLocation?: string;
   updatedAt: string;
 };
 
@@ -179,6 +189,8 @@ export function createDefaultProject(): MapperProject {
     objects: sample,
     favoriteIds: [19377, 19999],
     useDynamicObjects: true,
+    worldOrigin: { x: 0, y: 0, z: 0 },
+    worldLocation: "Origem local",
     updatedAt: new Date().toISOString(),
   };
 }
@@ -205,9 +217,11 @@ function pawnComment(text: string) {
 
 export function exportPawn(project: MapperProject) {
   const fn = pawnFunction(project.useDynamicObjects);
+  const origin = project.worldOrigin ?? { x: 0, y: 0, z: 0 };
   const header = [
     "// MAPPER X PRO — exportação SA-MP",
     `// Projeto: ${project.name}`,
+    `// Local: ${project.worldLocation ?? "Origem local"}`,
     `// Objetos: ${project.objects.length}`,
     `// Gerado em: ${new Date().toISOString()}`,
     "",
@@ -222,7 +236,7 @@ export function exportPawn(project: MapperProject) {
         const { x, y, z } = object.position;
         const { x: rx, y: ry, z: rz } = object.rotation;
         sections.push(
-          `${fn}(${object.modelId}, ${formatPawnNumber(x)}, ${formatPawnNumber(y)}, ${formatPawnNumber(z)}, ${formatPawnNumber(rx)}, ${formatPawnNumber(ry)}, ${formatPawnNumber(rz)}); // ${pawnComment(object.name)}`,
+          `${fn}(${object.modelId}, ${formatPawnNumber(x + origin.x)}, ${formatPawnNumber(y + origin.y)}, ${formatPawnNumber(z + origin.z)}, ${formatPawnNumber(rx)}, ${formatPawnNumber(ry)}, ${formatPawnNumber(rz)}); // ${pawnComment(object.name)}`,
         );
       });
     sections.push("");

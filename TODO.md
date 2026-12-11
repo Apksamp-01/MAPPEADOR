@@ -33,3 +33,19 @@
 - [x] O importador local aceita manifesto JSON de objeto/lista, persiste assets personalizados offline e os disponibiliza no mesmo catálogo.
 - [ ] Instalar e validar renders/miniaturas correspondentes aos IDs reais; quando não houver asset real, manter “pré-visualização indisponível” em vez de inventar imagem.
 - [ ] Conectar formatos de modelo/textura SA-MP reais ao viewer 3D de malha, incluindo carregamento progressivo, cache e paginação para milhares de objetos.
+
+## Importação obrigatória do GTA3.IMG
+
+- [x] O editor bloqueia a construção quando nenhum `gta3.img` foi carregado e apresenta o botão destacado `IMPORTAR GTA3.IMG`.
+- [x] O seletor nativo Android permite escolher o arquivo, que é copiado para o armazenamento interno do app; a referência é restaurada em acessos posteriores e pode ser substituída.
+- [x] O carregador lê o IMG em blocos pelo `FileHandle`, valida `VER1`/`VER2`, suporta arquivos grandes, informa progresso e mostra erros de corrupção, incompatibilidade ou acesso.
+- [x] O catálogo lista entradas reais `.dff` e `.txd`, associa texturas por basename e não inventa IDs: itens sem basename numérico exibem `ID não identificado no IMG`.
+- [x] DFFs encontrados são marcados como entradas reais do GTA3.IMG, mas a Biblioteca bloqueia a inserção enquanto o renderer DFF/TXD não estiver instalado; nenhuma miniatura ou malha é fingida.
+- [ ] Instalar o parser de geometria RenderWare DFF, decodificador TXD e renderer GL nativo no APK para que os objetos importados apareçam visualmente no editor e recebam thumbnails reais validados.
+
+## Mapa de San Andreas
+
+- [x] Adicionar o modo `MAPA SA` ao cabeçalho do editor, com mapa vetorial navegável, marcadores de Los Santos, San Fierro, Las Venturas e localidades do interior.
+- [x] Permitir selecionar um local por marcador ou lista, mostrar coordenadas de mundo X/Y/Z e confirmar a origem do projeto.
+- [x] Persistir `worldOrigin`/`worldLocation` no projeto offline, exibir o local escolhido no cabeçalho e somá-lo às posições locais na exportação Pawn.
+- [ ] Evoluir a base vetorial para uma base cartográfica detalhada do mundo SA fornecida/validada pelo usuário, sem usar uma imagem aleatória ou não licenciada.

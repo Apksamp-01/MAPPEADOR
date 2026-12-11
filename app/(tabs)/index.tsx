@@ -1,16 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import { BaseBuilderPanel } from "@/components/mapper/BaseBuilderPanel";
 import { ExportPanel } from "@/components/mapper/ExportPanel";
+import { Gta3ImgPanel } from "@/components/mapper/Gta3ImgPanel";
 import { InspectorPanel } from "@/components/mapper/InspectorPanel";
 import { LibraryPanel } from "@/components/mapper/LibraryPanel";
+import { SanAndreasMapPanel } from "@/components/mapper/SanAndreasMapPanel";
 import { SceneCanvas } from "@/components/mapper/SceneCanvas";
 import { createDefaultProject, createObject, type LibraryItem, type MapObject, type MapperProject, type Vec3 } from "@/lib/mapper/model";
+import { gta3EntriesToLibrary, type Gta3ImgCatalog } from "@/lib/mapper/gta3img";
+import type { SanAndreasLocation } from "@/lib/mapper/saMap";
 import { loadProject, saveProject } from "@/lib/mapper/storage";
 
-type WorkspaceView = "editor" | "builder" | "export";
+type WorkspaceView = "editor" | "builder" | "map" | "export";
 
 function LogoMark() {
   return <View style={styles.logoMark}><View style={styles.logoSlashA} /><View style={styles.logoSlashB} /><View style={styles.logoDot} /></View>;
@@ -29,6 +33,7 @@ export default function HomeScreen() {
   const [past, setPast] = useState<MapObject[][]>([]);
   const [future, setFuture] = useState<MapObject[][]>([]);
   const [clipboard, setClipboard] = useState<MapObject[]>([]);
+  const [gtaCatalog, setGtaCatalog] = useState<Gta3ImgCatalog | null>(null);
   const [editingName, setEditingName] = useState(false);
   const dragSnapshot = useRef<MapObject[] | null>(null);
 
@@ -47,6 +52,12 @@ export default function HomeScreen() {
 
   const selectedObjects = useMemo(() => project.objects.filter((object) => selectedIds.includes(object.uid)), [project.objects, selectedIds]);
   const compact = width < 920;
+  const gtaItems = useMemo(() => gtaCatalog ? gta3EntriesToLibrary(gtaCatalog) : [], [gtaCatalog]);
+  const handleGtaCatalog = useCallback((catalog: Gta3ImgCatalog) => setGtaCatalog(catalog), []);
+  const chooseMapLocation = (location: SanAndreasLocation) => {
+    touchProject({ worldOrigin: location.origin, worldLocation: location.name });
+    setView("editor");
+  };
 
   const touchProject = (next: Partial<MapperProject>) => setProject((current) => ({ ...current, ...next, updatedAt: new Date().toISOString() }));
   const commitObjects = (objects: MapObject[], select?: string[]) => {
@@ -129,15 +140,15 @@ export default function HomeScreen() {
     <View style={styles.screen}>
       <View style={styles.topBar}>
         <View style={styles.brandBlock}><LogoMark /><View><Text style={styles.wordmark}>MAPPER X <Text style={styles.wordmarkAccent}>PRO</Text></Text><Text style={styles.tagline}>PRODUCTION MAPPING SUITE</Text></View></View>
-        <View style={styles.projectBlock}><View style={styles.projectDot} /><View style={{ flex: 1 }}>{editingName ? <TextInput autoFocus value={project.name} onChangeText={renameProject} onBlur={() => setEditingName(false)} onSubmitEditing={() => setEditingName(false)} style={styles.projectInput} /> : <Pressable onPress={() => setEditingName(true)}><Text numberOfLines={1} style={styles.projectName}>{project.name}</Text></Pressable>}<Text style={styles.projectMeta}>{project.objects.length} objetos  ·  salvo {hydrated ? "offline" : "..."}</Text></View><Pressable onPress={() => setEditingName(true)}><Ionicons name="pencil-outline" size={14} color="#6e8495" /></Pressable></View>
-        <View style={styles.nav}><HeaderButton icon="cube-outline" label="EDITOR" active={view === "editor"} onPress={() => setView("editor")} /><HeaderButton icon="construct-outline" label="BASE BUILDER" active={view === "builder"} onPress={() => setView("builder")} /><HeaderButton icon="code-slash-outline" label="EXPORTAR" active={view === "export"} onPress={() => setView("export")} /></View>
+        <View style={styles.projectBlock}><View style={styles.projectDot} /><View style={{ flex: 1 }}>{editingName ? <TextInput autoFocus value={project.name} onChangeText={renameProject} onBlur={() => setEditingName(false)} onSubmitEditing={() => setEditingName(false)} style={styles.projectInput} /> : <Pressable onPress={() => setEditingName(true)}><Text numberOfLines={1} style={styles.projectName}>{project.name}</Text></Pressable>}<Text numberOfLines={1} style={styles.projectMeta}>{project.objects.length} objetos  ·  {project.worldLocation ?? "Origem local"} · salvo {hydrated ? "offline" : "..."}</Text></View><Pressable onPress={() => setEditingName(true)}><Ionicons name="pencil-outline" size={14} color="#6e8495" /></Pressable></View>
+        <View style={styles.nav}><HeaderButton icon="cube-outline" label="EDITOR" active={view === "editor"} onPress={() => setView("editor")} /><HeaderButton icon="map-outline" label="MAPA SA" active={view === "map"} onPress={() => setView("map")} /><HeaderButton icon="construct-outline" label="BASE BUILDER" active={view === "builder"} onPress={() => setView("builder")} /><HeaderButton icon="code-slash-outline" label="EXPORTAR" active={view === "export"} onPress={() => setView("export")} /></View>
         <View style={styles.headerStats}><View><Text style={styles.statValue}>{project.objects.length}</Text><Text style={styles.statLabel}>OBJETOS</Text></View><View><Text style={styles.statValue}>{selectedIds.length}</Text><Text style={styles.statLabel}>SELEÇÃO</Text></View><View style={styles.onlinePill}><View style={styles.onlineDot} /><Text style={styles.onlineText}>LOCAL</Text></View></View>
       </View>
 
-      {view === "export" ? <View style={styles.exportWrap}><ExportPanel project={project} onToggleDynamic={() => touchProject({ useDynamicObjects: !project.useDynamicObjects })} /></View> : <View style={[styles.workspace, compact && styles.workspaceCompact]}>
-        {view === "editor" ? <LibraryPanel favoriteIds={project.favoriteIds} onAdd={addLibraryObject} onToggleFavorite={toggleFavorite} /> : <BaseBuilderPanel onBuild={buildKit} />}
+      {!gtaCatalog ? <Gta3ImgPanel mandatory onCatalog={handleGtaCatalog} /> : view === "export" ? <View style={styles.contentStack}><Gta3ImgPanel catalog={gtaCatalog} onCatalog={handleGtaCatalog} /><View style={styles.exportWrap}><ExportPanel project={project} onToggleDynamic={() => touchProject({ useDynamicObjects: !project.useDynamicObjects })} /></View></View> : view === "map" ? <View style={styles.contentStack}><Gta3ImgPanel catalog={gtaCatalog} onCatalog={handleGtaCatalog} /><SanAndreasMapPanel currentLocation={project.worldLocation} onConfirm={chooseMapLocation} onCancel={() => setView("editor")} /></View> : <View style={styles.contentStack}><Gta3ImgPanel catalog={gtaCatalog} onCatalog={handleGtaCatalog} /><View style={[styles.workspace, compact && styles.workspaceCompact]}>
+        {view === "editor" ? <LibraryPanel favoriteIds={project.favoriteIds} importedItems={gtaItems} onAdd={addLibraryObject} onToggleFavorite={toggleFavorite} /> : <BaseBuilderPanel onBuild={buildKit} />}
         <View style={styles.canvasColumn}><SceneCanvas objects={project.objects} selectedIds={selectedIds} onSelect={onSelect} onDragStart={onDragStart} onDrag={onDrag} onDragEnd={onDragEnd} onFocusOrigin={focusOrigin} /><View style={styles.statusStrip}><Text style={styles.statusText}>SNAP <Text style={styles.statusAccent}>GRID 1.0</Text></Text><Text style={styles.statusText}>CAM <Text style={styles.statusAccent}>ISOMETRIC</Text></Text><Text style={styles.statusText}>COORD <Text style={styles.statusAccent}>{selectedObjects[0] ? `${selectedObjects[0].position.x.toFixed(1)}, ${selectedObjects[0].position.y.toFixed(1)}, ${selectedObjects[0].position.z.toFixed(1)}` : "—"}</Text></Text><View style={{ flex: 1 }} /><Text style={styles.statusHint}>LANDSCAPE WORKSPACE</Text></View></View><InspectorPanel selectedObjects={selectedObjects} onUpdate={updateObject} onDelete={deleteSelected} onDuplicate={duplicateSelected} onCopy={copySelected} onPaste={pasteClipboard} onGroup={groupSelected} onUndo={undo} onRedo={redo} canUndo={past.length > 0} canRedo={future.length > 0} />
-      </View>}
+      </View></View>}
     </View>
   );
 }
@@ -176,5 +187,6 @@ const styles = StyleSheet.create({
   statusText: { color: "#607987", fontSize: 8, fontWeight: "800", letterSpacing: 0.4 },
   statusAccent: { color: "#9bb3be" },
   statusHint: { color: "#4e6876", fontSize: 8, fontWeight: "900", letterSpacing: 0.6 },
+  contentStack: { flex: 1, minHeight: 0, gap: 8 },
   exportWrap: { flex: 1, minHeight: 0 },
 });
